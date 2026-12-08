@@ -1,6 +1,6 @@
 /* Справочник аварий: офлайн-кэш. Версия меняется при каждой сборке базы - браузер видит новый sw.js и обновляет кэш. */
-var CACHE = 'alarms-8a1ac7f4';
-var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+var CACHE = 'alarms-719908e0';
+var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './vault.bin'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -19,7 +19,9 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
-      if (req.mode === 'navigate') return caches.match('./index.html').then(function (p) { return p || fetch(req); });
+      if (req.mode === 'navigate') {
+        return fetch(req).catch(function () { return caches.match('./index.html'); });
+      }
       return fetch(req);
     })
   );
